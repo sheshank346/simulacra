@@ -15,7 +15,7 @@ for key in ("TAVILY_API_KEY", "GROQ_API_KEY", "OLOSTEP_API_KEY", "GROQ_MODEL"):
     except Exception:
         pass
 
-LABELS = {"same": "EXISTS", "similar": "SIMILAR IDEA EXISTS", "none": "NO CLOSE MATCH FOUND"}
+LABELS = {"same": "EXISTS", "similar": "SIMILAR IDEA EXISTS", "none": "NO CLOSE MATCH FOUND IN THE PAGES SEARCHED"}
 DAILY_RUNS = 3
 COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Australia",
              "Singapore", "United Arab Emirates", "Anywhere"]
@@ -92,6 +92,9 @@ def show(run, where):
     st.write(safe(f'**{angle["title"]}**: {angle["idea"]}'))
     st.write("Fixes complaints:", ", ".join(str(n) for n in angle["fixes"]))
     st.subheader("How people might react")
+    moved = sum(p["before"] != p["after"] for p in run["people"])
+    st.write(f'The angle fixes complaints {", ".join(str(n) for n in angle["fixes"])}. '
+             f'{moved} of {len(run["people"])} simulated people changed their mind.')
     st.iframe(page_for(run), height=950)
     st.download_button("Download this result", json.dumps(run, indent=2),
                        file_name="simulacra-run.json", key="dl-" + where, on_click="ignore")
@@ -101,7 +104,18 @@ st.set_page_config(page_title="Simulacra", layout="wide")
 st.title("Simulacra")
 st.caption("Does this idea already exist, what do users complain about, and how might people react?")
 
-live, saved = st.tabs(["Try your idea", "Saved examples"])
+with st.expander("How every claim is checked"):
+    st.markdown(
+        "- Every complaint is a quote that must appear, word for word and in order, "
+        "on the page it came from (6 words or more). Quotes that cannot be found are dropped.\n"
+        "- The verdict's evidence is checked the same way (4 words or more), and a second check "
+        "asks whether the quote really says the product offers the feature.\n"
+        "- An angle can only cite complaint numbers that exist, and a simulated person can change "
+        "their mind only if the complaint they cite is one the angle fixes. The people and their "
+        "reasons are simulated, not a poll."
+    )
+
+saved, live = st.tabs(["Saved examples", "Try your idea"])
 
 with live:
     idea = st.text_input("Describe your idea", placeholder="an app to ...").strip()
