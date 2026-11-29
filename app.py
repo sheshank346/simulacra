@@ -7,6 +7,8 @@ import time
 
 import streamlit as st
 
+import ui
+
 sys.path.insert(0, "backend")
 for key in ("TAVILY_API_KEY", "GROQ_API_KEY", "OLOSTEP_API_KEY", "GROQ_MODEL"):
     try:
@@ -70,7 +72,7 @@ def page_for(run):
 
 def show(run, where):
     v = run["verdict"]
-    st.subheader(LABELS[v["status"]])
+    st.markdown(ui.badge(v["status"], LABELS[v["status"]]), unsafe_allow_html=True)
     if v["status"] == "none":
         st.write("No close match found. This does not prove the idea is new.")
         if v.get("reason") == "quote_rejected":
@@ -96,13 +98,15 @@ def show(run, where):
     st.write(f'The angle fixes complaints {", ".join(str(n) for n in angle["fixes"])}. '
              f'{moved} of {len(run["people"])} simulated people changed their mind.')
     st.iframe(page_for(run), height=950)
+    st.subheader("Who reacted, and why")
+    st.markdown(ui.people_cards(run["people"], run["gaps"]), unsafe_allow_html=True)
     st.download_button("Download this result", json.dumps(run, indent=2),
                        file_name="simulacra-run.json", key="dl-" + where, on_click="ignore")
 
 
 st.set_page_config(page_title="Simulacra", layout="wide")
-st.title("Simulacra")
-st.caption("Does this idea already exist, what do users complain about, and how might people react?")
+ui.apply()
+ui.hero()
 
 with st.expander("How every claim is checked"):
     st.markdown(

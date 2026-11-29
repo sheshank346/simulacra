@@ -14,6 +14,7 @@ Proposal B: the idea changed like this: {title}. {angle}
 Proposal B fixes only complaints: {fixes}
 
 Invent {n} people in 3 groups of people who would really use this idea or be directly affected by it, with interests that conflict. Do not use investors, advisors or administrators as a group unless the idea is about them.
+Put about the same number of people in each group.
 Do not use these names: {avoid}.
 Each person reacts to both proposals and has one concrete constraint (budget, habit, trust, or time).
 Base reasons on the numbered complaints and do not invent new complaints.

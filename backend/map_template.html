@@ -52,11 +52,11 @@ const tables = groups.map((g, gi) => ({ name: g, x: W * (gi + 1) / (groups.lengt
 
 tables.forEach(tb => {
   const members = people.filter(p => p.group === tb.name);
-  tb.r = 42 + members.length * 4;
+  tb.r = 50 + members.length * 6;
   members.forEach((p, k) => {
     const a = (Math.PI * 2 * k) / members.length + 0.4;
     p.x = tb.x + Math.cos(a) * tb.r * 1.25;
-    p.y = tb.y + Math.sin(a) * tb.r * 0.5;
+    p.y = tb.y + Math.sin(a) * tb.r * 0.75;
   });
 });
 
