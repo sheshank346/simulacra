@@ -50,13 +50,17 @@ let nextSpeak = 800;
 const groups = [...new Set(people.map(p => p.group))];
 const tables = groups.map((g, gi) => ({ name: g, x: W * (gi + 1) / (groups.length + 1), y: 410, r: 60 }));
 
+const spacing = W / (groups.length + 1);
 tables.forEach(tb => {
   const members = people.filter(p => p.group === tb.name);
-  tb.r = 50 + members.length * 6;
+  const n = members.length;
+  const rx = Math.min(58 + n * 9, spacing / 2 - 20);
+  const ry = 26 + Math.min(n, 6) * 5;
+  tb.r = ry * 2;
   members.forEach((p, k) => {
-    const a = (Math.PI * 2 * k) / members.length + 0.4;
-    p.x = tb.x + Math.cos(a) * tb.r * 1.25;
-    p.y = tb.y + Math.sin(a) * tb.r * 0.75;
+    const a = (Math.PI * 2 * k) / n + Math.PI / 2 + 0.3;
+    p.x = tb.x + Math.cos(a) * rx;
+    p.y = tb.y + Math.sin(a) * ry * 0.85 - 6;
   });
 });
 
@@ -175,6 +179,12 @@ function stall(t) {
   const sx = W / 2 - 105;
   const cx = sx + 128;
   ctx.fillStyle = "#4a2f1b"; ctx.fillRect(sx, 166, 210, 84);
+  // bt_board
+  ctx.fillStyle = "#4a2f1b"; ctx.fillRect(sx + 22, 140, 6, 20); ctx.fillRect(sx + 182, 140, 6, 20);
+  ctx.fillStyle = "#1f5f4a"; rr(sx + 6, 108, 198, 36, 6); ctx.fill();
+  ctx.strokeStyle = "#f1d38a"; ctx.lineWidth = 2; rr(sx + 6, 108, 198, 36, 6); ctx.stroke();
+  ctx.fillStyle = "#fff6dc"; ctx.font = "bold 17px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("CHAI CENTRE  चाय", sx + 105, 132);
   ctx.fillStyle = "#6b4426"; ctx.fillRect(sx + 6, 204, 198, 4);
   const jars = ["#e7b04a", "#d9822b", "#c9c1a8", "#b5533c"];
   for (let i = 0; i < 8; i++) { ctx.fillStyle = jars[i % 4]; rr(sx + 12 + i * 24, 190, 16, 14, 3); ctx.fill(); }
@@ -201,7 +211,6 @@ function stall(t) {
   ctx.fillStyle = "#a9703f"; ctx.fillRect(sx - 4, 226, 218, 10);
   ctx.fillStyle = "#8a5a35"; ctx.fillRect(sx, 236, 210, 26);
   ctx.fillStyle = "#fff"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("CHAI CENTRE  चाय", sx + 105, 254);
   ctx.fillStyle = "#3a3a3c"; ctx.fillRect(sx + 14, 218, 48, 8);
   const fl = 3 + Math.sin(t / 90) * 1.5;
   ctx.fillStyle = "#ff9d2e";
@@ -242,7 +251,7 @@ function table(tb) {
   ctx.beginPath(); ctx.arc(tb.x + 12, tb.y + 1, 4, 0, Math.PI * 2); ctx.fill();
   ctx.font = "bold 13px system-ui, sans-serif";
   const w = ctx.measureText(tb.name).width + 20;
-  const sy = tb.y + 70;
+  const sy = tb.y + 92;
   ctx.fillStyle = "#fff8e6"; ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 2;
   rr(tb.x - w / 2, sy, w, 24, 6); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#3b2a1a"; ctx.textAlign = "center";
