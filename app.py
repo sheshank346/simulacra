@@ -70,6 +70,23 @@ def page_for(run):
     return template.replace("__GAPS__", gaps).replace("__PEOPLE__", people).replace("__TITLE__", title)
 
 
+_views = [0]
+
+
+def view_choice():
+    _views[0] += 1
+    return st.radio("Town view", ["2D", "3D (beta)"], horizontal=True, key=f"town-view-{_views[0]}")
+
+
+def page_for_3d(run):
+    template = open("backend/map3d_template.html", encoding="utf-8").read()
+    esc = lambda s: s.replace("</", "<" + chr(92) + "/")
+    people = esc(json.dumps(run["people"]))
+    gaps = esc(json.dumps([{"gap": g["gap"], "product": g["product"]} for g in run["gaps"]]))
+    title = html.escape(run["angle"]["title"])
+    return template.replace("__GAPS__", gaps).replace("__PEOPLE__", people).replace("__TITLE__", title)
+
+
 def show(run, where):
     v = run["verdict"]
     st.markdown(ui.badge(v["status"], LABELS[v["status"]]), unsafe_allow_html=True)
@@ -97,7 +114,11 @@ def show(run, where):
     moved = sum(p["before"] != p["after"] for p in run["people"])
     st.write(f'The angle fixes complaints {", ".join(str(n) for n in angle["fixes"])}. '
              f'{moved} of {len(run["people"])} simulated people changed their mind.')
-    st.iframe(page_for(run), height=950)
+    if view_choice() == "3D (beta)":
+        st.iframe(page_for_3d(run), height=830)
+        st.caption("The 3D view needs an internet connection. If it does not load, switch back to 2D.")
+    else:
+        st.iframe(page_for(run), height=950)
     st.subheader("Who reacted, and why")
     st.markdown(ui.people_cards(run["people"], run["gaps"]), unsafe_allow_html=True)
     st.download_button("Download this result", json.dumps(run, indent=2),
